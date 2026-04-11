@@ -1,82 +1,64 @@
-# 🧹 Salesforce Civilité Cleaner (Streamlit)
+# 🧹 Salesforce Civility Cleaner
 
-Application Streamlit pour **remplir la colonne Civilité uniquement si elle est vide** (Option A),
-en se basant sur **Genre + Langue** dans un export CSV Salesforce.
-
----
-
-## 🎯 Objectif
-
-- Importer un fichier CSV exporté depuis Salesforce
-- Utiliser les colonnes **Genre** et **Langue** pour calculer la **Civilité**
-- **Remplir seulement les lignes où Civilité est vide** (ne jamais écraser l’existant)
-- Générer un fichier final prêt à importer dans Salesforce :
-  - `Id constituant`
-  - `Civilité`
+Application Python interactive développée avec Streamlit permettant de standardiser automatiquement la colonne **Civilité** dans des fichiers exportés depuis un CRM (ex: Salesforce).
 
 ---
 
-## ⚙️ Logique du Pipeline
+## 📌 Contexte
 
-### 1) Upload CSV
-L’utilisateur charge un export Salesforce en CSV.  
-L’app supporte `,` et `;` comme séparateur.
+Dans les bases de données CRM, il est fréquent d’avoir :
+- des valeurs de civilité manquantes
+- des formats incohérents (M., Monsieur, Mr, etc.)
+- des données non harmonisées selon la langue
 
-### 2) Sélection des colonnes
-L’utilisateur sélectionne :
-- ID (ex : `Id constituant`)
-- `Genre`
-- `Langue`
-- `Civilité`
-
-### 3) Normalisation (robuste)
-#### Langue → `FR` ou `EN`
-Exemples reconnus :
-- FR : `fr`, `français`, `francais`, `french`
-- EN : `en`, `anglais`, `english`
-
-#### Genre → `Male` ou `Female`
-Exemples reconnus :
-- Female : `female`, `femme`, `féminin`, `feminin`, `f`
-- Male : `male`, `homme`, `masculin`, `m`, `h`
-
-### 4) Calcul de la Civilité (Genre + Langue)
-Règles :
-
-| Langue | Genre | Civilité |
-|--------|------|----------|
-| FR | Female | Mme / Madame |
-| FR | Male | M. / Monsieur |
-| EN | Female | Ms |
-| EN | Male | Mr |
-
-Le format FR peut être :
-- Abrégé : `M.` / `Mme`
-- Complet : `Monsieur` / `Madame`
-
-### 5) Option A (sécurité)
-✅ **Civilité est remplie seulement si vide**
-- vide = `NaN` ou string vide `" "`  
-❌ Si une Civilité existe déjà → elle reste inchangée.
-
-### 6) Export
-L’app produit :
-- `SF_update_civilite.csv` (UTF-8-SIG)
-- Colonnes exportées :
-  - `Id constituant`
-  - `Civilité`
+Ce projet vise à **automatiser le nettoyage et la standardisation** de ces informations afin d'améliorer la qualité des données et faciliter les imports.
 
 ---
 
-## 📦 Dépendances
+## 🎯 Objectifs
 
-- streamlit
-- pandas
-- numpy
+- Remplir automatiquement la civilité uniquement si elle est vide
+- Standardiser les valeurs selon le **genre** et la **langue**
+- Préserver les données existantes (aucune écrasement)
+- Générer un fichier prêt à être importé dans Salesforce
 
 ---
 
-## ▶️ Lancer localement
+## ⚙️ Fonctionnalités
+
+- 📤 Import de fichier CSV
+- 🔍 Détection et sélection des colonnes (ID, Genre, Langue, Civilité)
+- 🌍 Normalisation automatique de la langue (FR / EN)
+- 👤 Normalisation du genre (Male / Female)
+- 🧠 Attribution intelligente de la civilité :
+  - FR → M., Mme / Monsieur, Madame
+  - EN → Mr, Ms
+- 🛡️ Remplissage uniquement des champs vides
+- 📊 Statistiques sur les données traitées
+- ⬇️ Export d’un fichier propre et prêt pour mise à jour CRM
+
+---
+
+## 📊 Exemple avant / après
+
+| Id | Genre | Langue | Civilité (avant) | Civilité (après) |
+|----|------|--------|------------------|------------------|
+| 001 | femme | fr | (vide) | Mme |
+| 002 | male | en | (vide) | Mr |
+| 003 |  | fr | Madame | Madame |
+
+---
+
+## 🛠️ Technologies utilisées
+
+- Python
+- Pandas
+- Streamlit
+- Numpy
+
+---
+
+## 🚀 Lancer l’application
 
 ```bash
 pip install -r requirements.txt
